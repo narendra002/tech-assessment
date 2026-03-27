@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { createEmployee } from "../../redux/action/user";
-import { useNavigate } from "react-router-dom";
-import Topbar from "./Topbar";
 import {
   Divider,
   Dialog,
@@ -11,13 +9,8 @@ import {
   Slide,
   DialogActions,
   TextField,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
 } from "@mui/material";
 import { PiNotepad, PiXLight } from "react-icons/pi";
-import { CFormSelect } from "@coreui/react";
-import { pakistanCities } from "../../constant";
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="down" ref={ref} {...props} />;
@@ -38,26 +31,41 @@ const CreateUser = ({ open, setOpen, scroll }) => {
 
   //////////////////////////////////////// STATES /////////////////////////////////////
   const [employeeData, setEmployeeData] = useState(initialEmployeeState);
+  const [errors, setErrors] = useState({});
 
   //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
 
   //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
   const handleSubmit = (e) => {
     e.preventDefault();
-    const { firstName, lastName, username, password, phone, email } = employeeData
-    if (!firstName || !lastName || !username || !password || !phone  )
-      return alert("Make sure to provide all the fields")
+    const { firstName, lastName, username, password, phone } = employeeData;
+    const validationErrors = {};
+
+    if (!firstName.trim()) validationErrors.firstName = "First name is required";
+    if (!lastName.trim()) validationErrors.lastName = "Last name is required";
+    if (!username.trim()) validationErrors.username = "Username is required";
+    if (!password.trim()) validationErrors.password = "Password is required";
+    if (!phone.toString().trim()) validationErrors.phone = "Phone is required";
+
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
     dispatch(createEmployee(employeeData, setOpen));
-    setEmployeeData(initialEmployeeState)
+    setEmployeeData(initialEmployeeState);
+    setErrors({});
   };
 
   const handleChange = (field, value) => {
+    if (errors[field]) {
+      setErrors((prevErrors) => ({ ...prevErrors, [field]: "" }));
+    }
     setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value, }));
   };
 
   const handleClose = () => {
     setOpen(false);
-    setEmployeeData(initialEmployeeState)
+    setEmployeeData(initialEmployeeState);
+    setErrors({});
   };
 
   return (
@@ -93,6 +101,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.firstName}
                     onChange={(e) => handleChange('firstName', e.target.value)}
+                    error={Boolean(errors.firstName)}
+                    helperText={errors.firstName}
                   />
                 </td>
               </tr>
@@ -104,6 +114,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.lastName}
                     onChange={(e) => handleChange('lastName', e.target.value)}
+                    error={Boolean(errors.lastName)}
+                    helperText={errors.lastName}
                   />
                 </td>
               </tr>
@@ -115,6 +127,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.username}
                     onChange={(e) => handleChange('username', e.target.value)}
+                    error={Boolean(errors.username)}
+                    helperText={errors.username}
                   />
                 </td>
               </tr>
@@ -139,6 +153,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     onChange={(e) => handleChange("password", e.target.value)}
                     size="small"
                     fullWidth
+                    error={Boolean(errors.password)}
+                    helperText={errors.password}
                   />
                 </td>
               </tr>
@@ -151,6 +167,8 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     value={employeeData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     fullWidth
+                    error={Boolean(errors.phone)}
+                    helperText={errors.phone}
                   />
                 </td>
               </tr>

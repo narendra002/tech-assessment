@@ -1,18 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Add, Close } from "@mui/icons-material";
 import { Path } from "../../utils";
 import { Chip, FormControl, Input, InputAdornment, Tooltip } from "@mui/material";
 import { PiMagnifyingGlass } from "react-icons/pi";
 import { FiFilter } from "react-icons/fi";
 import CreateUser from "./CreateEmployee";
+import CreateClient from "./CreateClient";
 import Filter from "./Filter";
-import { searchUserReducer } from "../../redux/reducer/user";
+import { searchClientReducer, searchEmployeeReducer } from "../../redux/reducer/user";
+import { useDispatch } from "react-redux";
 
 const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
   ///////////////////////////////////////// VARIABLES ///////////////////////////////////////////////////
   const { pathname } = useLocation();
+  const dispatch = useDispatch();
   const pathArr = pathname.split("/").filter((item) => item != "");
   const showClientTopBar = !pathArr.includes("employees");
   const showEmployeeTopBar = !pathArr.includes("clients");
@@ -24,6 +27,7 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
   ///////////////////////////////////////// STATES ///////////////////////////////////////////////////
   const [open, setOpen] = useState(false);
+  const [openClient, setOpenClient] = useState(false);
   const [openFilters, setOpenFilters] = useState(false);
   const [scroll, setScroll] = useState("paper");
 
@@ -38,8 +42,11 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
   }, [open]);
 
   ///////////////////////////////////////// FUNCTIONS ///////////////////////////////////////////////////
-  const handleSearch = (searchTerm) => {
-    dispatch(searchUserReducer(searchTerm));
+  const handleSearchEmployee = (searchTerm) => {
+    dispatch(searchEmployeeReducer(searchTerm));
+  };
+  const handleSearchClient = (searchTerm) => {
+    dispatch(searchClientReducer(searchTerm));
   }
   const handleToggleFilters = () => {
     setOpenFilters((pre) => !pre);
@@ -47,6 +54,10 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
   const handleCreateopen = (scrollType) => () => {
     setOpen(true);
+    setScroll(scrollType);
+  };
+  const handleCreateClientOpen = (scrollType) => () => {
+    setOpenClient(true);
     setScroll(scrollType);
   };
 
@@ -74,6 +85,7 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
                 <Input
                   name="search"
                   placeholder="Search Employees"
+                  onChange={(e) => handleSearchEmployee(e.target.value)}
                   startAdornment={
                     <InputAdornment position="start">
                       <PiMagnifyingGlass className="text-[25px]" />
@@ -112,6 +124,7 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
                   name="search"
                   fullWidth="true"
                   placeholder="Search Clients"
+                  onChange={(e) => handleSearchClient(e.target.value)}
                   startAdornment={
                     <InputAdornment position="start">
                       <PiMagnifyingGlass className="text-[25px]" />
@@ -120,10 +133,18 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
                 />
               </FormControl>
             </div>
+            <Tooltip title="Add New Client" placement="top" arrow>
+              <div onClick={handleCreateClientOpen("body")}>
+                <button className="bg-primary-red hover:bg-red-400 transition-all text-white w-[44px] h-[44px] flex justify-center items-center rounded-full shadow-xl">
+                  <Add />
+                </button>
+              </div>
+            </Tooltip>
           </div>
         )}
       </div>
       <CreateUser open={open} scroll={scroll} setOpen={setOpen} />
+      <CreateClient open={openClient} scroll={scroll} setOpen={setOpenClient} />
       <Filter open={openFilters} setOpen={setOpenFilters} setIsFiltered={setIsFiltered} />
     </div>
   );

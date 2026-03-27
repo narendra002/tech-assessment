@@ -102,6 +102,7 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
   const { tasks } = useSelector((state) => state.task);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   /////////////////////////////////////////// STATES ////////////////////////////////////////////////
   const [date, setDate] = useState(new Date());
@@ -147,6 +148,7 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
               <p className="text-sky-400 text-xl gap-1 flex items-center">
                 <PiTimerLight className="text-[25px]" /> {date.toLocaleTimeString()}
               </p>
+              <p className="text-xs text-gray-400">{timeZone}</p>
             </div>
           </div>
 
